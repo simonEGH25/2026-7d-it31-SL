@@ -51,6 +51,10 @@ export function createApp(store: Store) {
 
   app.delete('/api/items/:id', async (c) => {
     const id = Number(c.req.param('id'))
+    if (!Number.isSafeInteger(id) || id < 1) {
+      return c.json({ error: 'Ungültige ID' }, 400)
+    }
+
     const removed = await store.remove(id)
     if (!removed) return c.json({ error: 'Eintrag nicht gefunden' }, 404)
     return c.body(null, 204)

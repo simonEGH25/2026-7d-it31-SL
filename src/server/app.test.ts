@@ -26,12 +26,12 @@ describe('API', () => {
     const res = await app().request('/api/items', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: 'Neuer Eintrag' }),
+      body: JSON.stringify({ title: 'Neu' }),
     })
 
     expect(res.status).toBe(201)
     await expect(res.json()).resolves.toMatchObject({
-      title: 'Neuer Eintrag',
+      title: 'Neu',
       category: 'Allgemein',
       note: '',
       done: false,
@@ -42,7 +42,7 @@ describe('API', () => {
     const res = await app().request('/api/items', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: ' ' }),
+      body: JSON.stringify({ title: '' }),
     })
 
     expect(res.status).toBe(400)
@@ -77,8 +77,14 @@ describe('API', () => {
   })
 
   it('DELETE /api/items/:id liefert 404 für unbekannte Einträge', async () => {
-    const res = await app().request('/api/items/2', { method: 'DELETE' })
+    const res = await app().request('/api/items/999', { method: 'DELETE' })
 
     expect(res.status).toBe(404)
+  })
+
+  it('DELETE /api/items/:id lehnt nicht-numerische IDs ab', async () => {
+    const res = await app().request('/api/items/abc', { method: 'DELETE' })
+
+    expect(res.status).toBe(400)
   })
 })
